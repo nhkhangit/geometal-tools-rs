@@ -31,6 +31,36 @@ Server and tool identities are distinct. Reordering JSON object keys leaves the 
 
 Investigate new write capabilities, hidden directional text, missing schemas and shared names. Pair this static comparison with explicit authorization at execution time. The example uses local fixtures. [MCP tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 
+## Practice challenge · Bài tự luyện
+
+Rotate an environment value, then rename the variable. Which change alters the server fingerprint?
+
+Đổi giá trị biến môi trường, sau đó đổi tên biến. Thao tác nào làm thay đổi dấu vân tay cấu hình máy chủ?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The fingerprint includes variable names. The inspector replaces their values with null and flags inline environment configuration for review.
+
+Tên biến tham gia tính dấu vân tay. Công cụ thay giá trị bằng null trước khi băm và đánh dấu cấu hình có biến môi trường để rà soát.
+
+```rust
+use geometal_tools::mcp_shield::{Changes, inspect};
+
+fn main() -> geometal_tools::Result<()> {
+    let config = r#"{"mcpServers":{"sales":{"command":"catalog","env":{"CITY":"Hanoi"}}}}"#;
+    let original = inspect(config)?;
+    let rotated = inspect(&config.replace("Hanoi", "Hue"))?;
+    let renamed = inspect(&config.replace("CITY", "REGION"))?;
+    assert_eq!(rotated.changes_since(&original), Changes::default());
+    assert_eq!(renamed.changes_since(&original).modified.len(), 1);
+    assert_eq!(original.reviews.len(), 1);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

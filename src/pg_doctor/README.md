@@ -28,6 +28,34 @@ Prefer `EXPLAIN (ANALYZE, FORMAT JSON)` output from a controlled workload. ANALY
 
 The queue model assumes constant arrivals, one connection per blocked request, zero completions and no timeouts. At 120 requests/s for 2.5 s, 40 requests occupy available connections and 260 wait. Compare the model with an observed pool saturation event. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
 
+## Practice challenge · Bài tự luyện
+
+At 80 blocked writes per second, how long can 40 free connections absorb arrivals before a queue forms?
+
+Mỗi giây có 80 lượt ghi bị chặn. Sau bao lâu 40 kết nối trống sẽ được dùng hết và bắt đầu có hàng chờ?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+All connections are occupied at 500 ms. At 750 ms, 20 writes are waiting if none have completed.
+
+Sau 500 ms, cả 40 kết nối đều bận. Sau 750 ms, có 20 lượt ghi chờ nếu các lượt trước vẫn bị chặn.
+
+```rust
+use geometal_tools::pg_doctor::lock_queue;
+
+fn main() {
+    let full = lock_queue(80, 500, 40);
+    assert_eq!(full.occupied, 40);
+    assert_eq!(full.waiting_for_pool, 0);
+    let longer = lock_queue(80, 750, 40);
+    assert_eq!(longer.arrivals, 60);
+    assert_eq!(longer.waiting_for_pool, 20);
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

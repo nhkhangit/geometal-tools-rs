@@ -22,6 +22,33 @@ fn main() -> geometal_tools::Result<()> {
 
 Use `decode` for arbitrary bytes. `decode_text` also checks UTF-8. Encoding is reversible and provides no confidentiality. [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648)
 
+## Practice challenge · Bài tự luyện
+
+Send a single binary byte `0xFF` through JSON. What happens if a receiver expects UTF-8 text?
+
+Chuyển byte nhị phân `0xFF` qua JSON. Điều gì xảy ra khi bên nhận đọc dưới dạng văn bản UTF-8?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Decoding preserves the byte. Converting that byte to UTF-8 reports an error.
+
+Giải mã trả lại đúng byte ban đầu. Chuyển byte này thành văn bản UTF-8 sẽ báo lỗi.
+
+```rust
+use geometal_tools::base64::Alphabet::Standard;
+
+fn main() -> geometal_tools::Result<()> {
+    let encoded = Standard.encode([0xff]);
+    assert_eq!(encoded, "/w==");
+    assert_eq!(Standard.decode(&encoded)?, [0xff]);
+    assert!(Standard.decode_text(&encoded).is_err());
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

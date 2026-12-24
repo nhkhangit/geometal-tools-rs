@@ -22,6 +22,34 @@ fn main() {
 
 The embedded catalog covers 46 common responses and makes no network requests. Unknown codes return `None`. Retry policy still depends on the method, the provider contract and whether a write can be repeated safely. [IANA HTTP status code registry](https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml)
 
+## Practice challenge · Bài tự luyện
+
+Compare HTTP 204 with 304. Which response lets the client reuse a cached representation?
+
+So sánh HTTP 204 với 304. Phản hồi nào cho phép ứng dụng dùng lại nội dung trong bộ nhớ đệm?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+A 204 has no response body. A 304 tells the client to reuse the validated cached representation.
+
+Mã 204 báo thành công và không có phần thân. Với 304, ứng dụng dùng lại nội dung đã lưu sau khi xác thực cache.
+
+```rust
+use geometal_tools::http_status::lookup;
+
+fn main() {
+    let empty = lookup(204).unwrap();
+    let cached = lookup(304).unwrap();
+    assert_eq!(empty.name, "No Content");
+    assert!(empty.en.contains("Skip JSON"));
+    assert_eq!(cached.name, "Not Modified");
+    assert!(cached.vi.contains("bộ nhớ đệm"));
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

@@ -28,6 +28,39 @@ Use `lessons()` to choose one of twelve bilingual exercises. Try `streaming-ml` 
 
 Select **Visual editor → Open JSON** in the browser to resume editing the exported board. The JSON model supports 150 blocks and 300 links. Labels are limited to 80 UTF-16 units. Saved positions are specific to the board. Mermaid export is one-way.
 
+## Practice challenge · Bài tự luyện
+
+Delete a queue between two services. Which links survive when the board is saved and reopened?
+
+Xóa hàng đợi nằm giữa hai dịch vụ. Sau khi lưu rồi mở lại bảng vẽ, đường nối nào còn tồn tại?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Both incident links disappear. Reconnecting the services requires a new design choice.
+
+Hai đường nối đi qua hàng đợi cùng bị xóa. Người thiết kế tự quyết định cách kết nối lại hai dịch vụ.
+
+```rust
+use geometal_tools::mermaid_sandbox::{Board, Shape};
+
+fn main() -> geometal_tools::Result<()> {
+    let mut board = Board::default();
+    let api = board.add(Shape::Service, "API", 0.0, 0.0)?;
+    let queue = board.add(Shape::Queue, "Events", 200.0, 0.0)?;
+    let worker = board.add(Shape::Service, "Worker", 400.0, 0.0)?;
+    board.connect(&api, &queue, "publish")?;
+    board.connect(&queue, &worker, "consume")?;
+    board.remove(&queue);
+    let saved = Board::from_json(&board.to_json()?)?;
+    assert_eq!(saved.nodes.len(), 2);
+    assert!(saved.edges.is_empty());
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

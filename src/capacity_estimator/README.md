@@ -36,6 +36,46 @@ Divide requests per day by 86,400, then apply the peak factor. The example yield
 
 The browser presets use 500 and 5,000 peak requests/s as teaching thresholds. Measure connection occupancy, cache behavior and failover capacity before choosing a topology. `replicas` divides peak load by the measured per-instance rate times a utilization fraction, rounding up.
 
+## Practice challenge · Bài tự luyện
+
+Keep peak traffic fixed and change the read share from 90% to 80%. What happens to writes and bandwidth?
+
+Giữ nguyên tải đỉnh và giảm tỷ lệ đọc từ 90% xuống 80%. Số lượt ghi và băng thông thay đổi thế nào?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The write volume doubles. The model assigns the same response size to all requests, so egress stays constant.
+
+Dung lượng ghi tăng gấp đôi. Mô hình giả định mọi phản hồi có cùng kích thước nên băng thông đầu ra giữ nguyên.
+
+```rust
+use geometal_tools::capacity_estimator::Workload;
+
+fn main() -> geometal_tools::Result<()> {
+    let base = Workload {
+        daily_users: 86_400,
+        requests_per_user: 100.0,
+        peak_multiplier: 5.0,
+        payload_kib: 2.0,
+        read_percent: 90.0,
+    };
+    let before = base.estimate()?;
+    let after = Workload {
+        read_percent: 80.0,
+        ..base
+    }
+    .estimate()?;
+    assert_eq!(before.peak_writes, 50.0);
+    assert_eq!(after.peak_writes, 100.0);
+    assert_eq!(after.writes_gib_per_day, 2.0 * before.writes_gib_per_day);
+    assert_eq!(after.peak_egress_mibit_s, before.peak_egress_mibit_s);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

@@ -32,6 +32,36 @@ fn main() -> geometal_tools::Result<()> {
 
 Sign the original bytes, including whitespace. Parse the message after verification. Decode hex keys to bytes before calling `sign`. A valid tag can be replayed, so deduplicate by the business operation. Use MD5 only to match a legacy file format. [RFC 4231 test vectors](https://www.rfc-editor.org/rfc/rfc4231)
 
+## Practice challenge · Bài tự luyện
+
+A gateway reformats a JSON body after signing. Check the tag before and after the change.
+
+Cổng API định dạng lại JSON sau khi ký. Thử xác thực HMAC trên dữ liệu trước và sau khi đổi.
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Whitespace changes the signed bytes even when the parsed values agree.
+
+Thêm dấu cách làm thay đổi chuỗi byte đã ký dù giá trị JSON vẫn giống nhau.
+
+```rust
+use geometal_tools::hash_hmac::HmacSha;
+
+fn main() -> geometal_tools::Result<()> {
+    let key = b"practice key";
+    let original = br#"{"id":42}"#;
+    let formatted = br#"{ "id": 42 }"#;
+    let mac = HmacSha::Sha256;
+    let tag = mac.sign(key, original)?;
+    mac.verify(key, original, &tag)?;
+    assert!(mac.verify(key, formatted, &tag).is_err());
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

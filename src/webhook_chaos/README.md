@@ -36,6 +36,44 @@ fn main() -> geometal_tools::Result<()> {
 
 The simulation has a single writer and volatile history. In a distributed system enforce a unique business key in the database. Commit the award, inbox receipt and outbox entry together. Define replay windows and retention per provider. [Geometal exercise](https://geometal.store/system-design/webhook) · [Architecture decision](https://github.com/nhkhangit/geometal-adr-vault/blob/main/docs/adr/0006-idempotent-event-driven-apis-with-outbox.md)
 
+## Practice challenge · Bài tự luyện
+
+A second authenticated message changes the points for a credited order. Should the ledger apply the difference?
+
+Thông báo thứ hai có chữ ký hợp lệ nhưng đổi điểm của đơn đã ghi nhận. Sổ điểm có tự cộng phần chênh lệch không?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The ledger flags the conflicting amount and preserves the original 10 points. A correction needs its own authorized operation.
+
+Sổ điểm báo xung đột và giữ nguyên 10 điểm. Việc điều chỉnh cần một thao tác riêng có phân quyền.
+
+```rust
+use geometal_tools::{
+    hash_hmac::HmacSha,
+    webhook_chaos::{Ledger, Outcome},
+};
+
+fn main() -> geometal_tools::Result<()> {
+    let mut ledger = Ledger::default();
+    let key = b"fixture for shop tea";
+    let first = br#"{"shop":"tea","order":"42","event_id":"d1","points":10}"#;
+    let changed = br#"{"shop":"tea","order":"42","event_id":"d2","points":15}"#;
+    for (body, expected) in [
+        (first.as_slice(), Outcome::Applied),
+        (changed.as_slice(), Outcome::Conflict),
+    ] {
+        let tag = HmacSha::Sha256.sign(key, body)?;
+        assert_eq!(ledger.receive("tea", key, body, &tag)?, expected);
+    }
+    assert_eq!(ledger.total("tea"), 10);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

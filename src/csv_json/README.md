@@ -29,6 +29,34 @@ Use a comma, tab or semicolon. Detection examines the header and prefers comma o
 
 These previews fit up to 200 columns, 50,000 rows and 100,000 cells. For larger feeds, stream complete records through `csv::Reader` and keep the key index outside the process. CSV quoting preserves data but spreadsheet programs may interpret formula prefixes.
 
+## Practice challenge · Bài tự luyện
+
+Convert two JSON records with different fields to CSV. Which values become empty cells?
+
+Đổi hai bản ghi JSON có các trường khác nhau thành CSV. Giá trị nào sẽ thành ô trống?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Explicit null and an absent field both become empty cells. Keep the source JSON if you need the distinction.
+
+Cả trường có giá trị null và trường bị thiếu đều thành ô trống. Hãy giữ JSON gốc nếu cần phân biệt hai trường hợp này.
+
+```rust
+use geometal_tools::csv_json::{Delimiter, Table};
+
+fn main() -> geometal_tools::Result<()> {
+    let records = r#"[{"sku":"001","count":null},{"sku":"002","warehouse":"HN"}]"#;
+    let table = Table::from_json(records)?;
+    let csv = table.to_csv(Delimiter::Comma)?;
+    assert_eq!(csv, "sku,count,warehouse\n001,,\n002,,HN\n");
+    assert_eq!(Table::from_csv(&csv, Delimiter::Comma)?, table);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

@@ -2,7 +2,7 @@
 
 [English](README.md) · [Dùng trên trình duyệt](https://tools.geometal.store/) · [Kết quả kiểm thử](https://github.com/nhkhangit/geometal-tools-rs/actions/workflows/ci.yml)
 
-Thư viện Rust gồm 17 công cụ Geometal Tools và 4 module thực hành tích hợp. Mỗi module có một chương trình mẫu có thể chép vào dự án riêng. Năm bài thực hành ghép các module để kiểm tra quyết định kiến trúc.
+Thư viện Rust gồm 17 công cụ Geometal Tools và 4 module thực hành tích hợp. Mỗi module có một ví dụ và một bài tự luyện Anh–Việt kèm lời giải đã kiểm thử. Năm bài thực hành ghép các module để kiểm tra quyết định kiến trúc.
 
 ## Đối tác báo giao hàng ba lần, làm sao chỉ cộng điểm một lần?
 
@@ -73,6 +73,8 @@ Mặc định Cargo bật cả ba nhóm tính năng. Thêm `default-features = f
 | `labs` | RequestLab, PG Doctor, Webhook Chaos và MCP Shield |
 
 ## Tra cứu module
+
+Chọn một module, chạy ví dụ đầu tiên rồi dự đoán kết quả bài tự luyện trước khi mở **Xem lời giải**. Mỗi khối mã Rust là một chương trình độc lập.
 
 ### Xử lý dữ liệu
 

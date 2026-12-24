@@ -33,6 +33,34 @@ fn main() -> geometal_tools::Result<()> {
 
 Time ordering across machines depends on their clocks. Automatic time parsing treats magnitudes below 100 billion as seconds and larger integers as milliseconds. Choose explicit units near the epoch. The two zones are UTC and fixed UTC+7. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
+## Practice challenge · Bài tự luyện
+
+Generate two order identifiers in the same namespace. Does changing only the shop change the UUID?
+
+Tạo mã đơn trong cùng namespace. Nếu chỉ thay tên cửa hàng thì UUID có đổi không?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The name includes the shop. Only retries of the exact same name reproduce this v5 identifier in that namespace.
+
+Tên có chứa cửa hàng. Cùng namespace và cùng chuỗi tên sẽ sinh lại UUID v5 cũ.
+
+```rust
+use geometal_tools::uuid_timestamp::{Uuid, named};
+
+fn main() -> geometal_tools::Result<()> {
+    let ns = Uuid::NAMESPACE_URL;
+    let id = named(ns, "https://tea.example/orders/42")?;
+    assert_eq!(id, named(ns, "https://tea.example/orders/42")?);
+    assert_ne!(id, named(ns, "https://coffee.example/orders/42")?);
+    assert_eq!(id.get_version_num(), 5);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

@@ -23,6 +23,34 @@ fn main() -> geometal_tools::Result<()> {
 
 Encode each value separately. Decoding twice changes `%252F` into a path separator. Form encoding has a different convention for `+`. [URI syntax](https://www.rfc-editor.org/rfc/rfc3986#section-2.1)
 
+## Practice challenge · Bài tự luyện
+
+Preserve a product code that literally contains `%2F`. Decode the transmitted value once and then twice.
+
+Giữ nguyên mã sản phẩm có chứa đúng ba ký tự `%2F`. Thử giải mã một lần rồi hai lần.
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The first pass restores the code. The second introduces a slash and changes the identifier.
+
+Lần đầu khôi phục mã sản phẩm. Lần thứ hai tạo dấu gạch chéo làm thay đổi mã.
+
+```rust
+use geometal_tools::url_codec::{decode, encode};
+
+fn main() -> geometal_tools::Result<()> {
+    let wire = encode("SKU%2F42");
+    assert_eq!(wire, "SKU%252F42");
+    let code = decode(&wire)?;
+    assert_eq!(code, "SKU%2F42");
+    assert_eq!(decode(&code)?, "SKU/42");
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

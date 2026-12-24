@@ -32,6 +32,38 @@ fn main() -> geometal_tools::Result<()> {
 
 Hourly uses the minute only. Weekly removes duplicate weekdays. Monthly skips absent dates. Yearly uses month and day from a valid date, including February 29. A five-field expression carries neither year nor time zone. Configure the scheduler in the chosen zone. When both day fields are restricted, matching either one triggers a run.
 
+## Practice challenge · Bài tự luyện
+
+Schedule a job for February 29 at 06:30 UTC. Find its first two runs after January 1, 2027.
+
+Lập lịch chạy lúc 06:30 UTC ngày 29/2. Tìm hai lần chạy đầu tiên sau ngày 1/1/2027.
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Five-field cron carries only the month and day for this annual rule. The scheduler skips years without February 29.
+
+Lịch năm dùng tháng và ngày trong biểu thức cron 5 trường. Bộ lập lịch bỏ qua những năm không có ngày 29/2.
+
+```rust
+use geometal_tools::{
+    cron_parser::{Repeat, Schedule, Zone},
+    jiff::civil::{date, time},
+};
+
+fn main() -> geometal_tools::Result<()> {
+    let repeat = Repeat::Yearly(date(2028, 2, 29));
+    let job = Schedule::build(repeat, time(6, 30, 0, 0), Zone::Utc)?;
+    assert_eq!(job.expression(), "30 6 29 2 *");
+    let runs = job.next("2027-01-01T00:00:00Z".parse().unwrap(), 2)?;
+    assert_eq!(runs[0].year(), 2028);
+    assert_eq!(runs[1].year(), 2032);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

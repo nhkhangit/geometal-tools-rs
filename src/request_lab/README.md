@@ -38,6 +38,39 @@ fn main() -> geometal_tools::Result<()> {
 
 `replay` parses all steps before dispatching to your callback. Indexes start at zero. A status mismatch stops the sequence and returns the history. An adapter error is propagated. Choose a trusted transport and destination policy if you connect a real handler.
 
+## Practice challenge · Bài tự luyện
+
+A script contains one valid request followed by an unsupported file upload. How many requests reach the handler?
+
+Yêu cầu đầu hợp lệ, yêu cầu sau tham chiếu đến tệp trên máy. Có bao nhiêu yêu cầu đến hàm xử lý?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The entire script is parsed first. A malformed step prevents the first callback from running.
+
+Trình đọc kiểm tra toàn bộ kịch bản trước khi chạy. Một bước sai khiến hàm xử lý chưa được gọi lần nào.
+
+```rust
+use geometal_tools::{http::StatusCode, request_lab::replay};
+
+fn main() {
+    let cases = [
+        ("curl https://shop.example/health", 200),
+        ("curl https://shop.example/import -d @products.csv", 201),
+    ];
+    let mut calls = 0;
+    let result = replay(&cases, |_| {
+        calls += 1;
+        Ok(StatusCode::OK)
+    });
+    assert!(result.is_err());
+    assert_eq!(calls, 0);
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.vi.md) · [Browser tools](https://tools.geometal.store/) · [CI](https://github.com/nhkhangit/geometal-tools-rs/actions/workflows/ci.yml)
 
-A Rust library for engineers who want to reproduce a failure, inspect the data and test a design decision. Each of the 21 modules has a small program you can copy into your own crate. Five examples connect the modules to architecture problems.
+A Rust library for engineers who want to reproduce a failure, inspect the data and test a design decision. Each of the 21 modules includes a working example and a bilingual challenge with a tested solution. Five examples connect the modules to architecture problems.
 
 ## Can three delivery notifications award points just once?
 
@@ -73,6 +73,8 @@ All features are enabled by default. Add `default-features = false` to the depen
 | `labs` | RequestLab, PG Doctor, Webhook Chaos and MCP Shield |
 
 ## Module guide
+
+Pick a module, run its first example and predict the result of the challenge before opening **Solution**. Each Rust block is a standalone program.
 
 ### Data pipelines
 

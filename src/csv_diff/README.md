@@ -30,6 +30,38 @@ The two tables need exactly the same header names. Empty and repeated keys are a
 
 **Practice** — Change `004` to `002` in the new snapshot. Which two rows would be competing for the same stock value?
 
+## Practice challenge · Bài tự luyện
+
+Two warehouses both sell SKU A. Can you reconcile stock by SKU alone? Repeat with a unique key for each warehouse and SKU pair.
+
+Hai kho cùng bán mã A. Ghép riêng theo SKU sẽ ra sao? Hãy dùng khóa duy nhất cho từng cặp kho và SKU.
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+The ambiguous join fails. Only the Hanoi warehouse gained one unit.
+
+Phép ghép theo SKU báo lỗi khóa trùng. Khi ghép theo cặp kho và SKU, chỉ kho Hà Nội tăng một sản phẩm.
+
+```rust
+use geometal_tools::{
+    csv_diff::compare,
+    csv_json::{Delimiter::Comma, Table},
+};
+
+fn main() -> geometal_tools::Result<()> {
+    let old = Table::from_csv("key,sku,stock\nHN-A,A,2\nHCM-A,A,7", Comma)?;
+    let new = Table::from_csv("key,sku,stock\nHCM-A,A,7\nHN-A,A,3", Comma)?;
+    assert!(compare(&old, &new, "sku").is_err());
+    let report = compare(&old, &new, "key")?;
+    assert_eq!(report.changed["HN-A"].fields["stock"], ("2", "3"));
+    assert_eq!(report.unchanged, 1);
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

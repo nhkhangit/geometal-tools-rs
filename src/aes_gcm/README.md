@@ -24,6 +24,37 @@ This crate defines `gm1.` followed by standard Base64 of `salt[16] || nonce[12] 
 
 The browser tool uses a separate wire format. Use `seal` and `open` together. A real service should bound password derivation work per caller and manage secrets separately. [RustCrypto AES-GCM](https://docs.rs/aes-gcm/0.11.1/aes_gcm/)
 
+## Practice challenge · Bài tự luyện
+
+Store the same export twice under the same passphrase and record ID. Can both copies be recovered?
+
+Lưu cùng bản xuất hai lần với cùng mật khẩu và mã bản ghi. Có thể đọc lại cả hai bản không?
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+Each envelope uses a fresh salt and nonce. Both recover the same bytes.
+
+Mỗi lần mã hóa sinh salt và nonce mới. Cả hai bản đều giải mã ra cùng dữ liệu.
+
+```rust
+use geometal_tools::aes_gcm::{open, seal};
+
+fn main() -> geometal_tools::Result<()> {
+    let key = b"example passphrase";
+    let id = b"tenant-4/report-9";
+    let first = seal(key, b"report", id)?;
+    let second = seal(key, b"report", id)?;
+    assert_ne!(first, second);
+    for value in [first, second] {
+        assert_eq!(open(key, &value, id)?, b"report");
+    }
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh

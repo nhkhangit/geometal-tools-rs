@@ -30,6 +30,36 @@ fn main() -> geometal_tools::Result<()> {
 
 Generate 2048, 3072 or 4096 bits. OAEP accepts up to 190, 318 or 446 bytes respectively. Use a separate encryption key pair for wrapping short keys. Private PEM exports are unencrypted. The example keeps them out of logs. [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017)
 
+## Practice challenge · Bài tự luyện
+
+Use a fresh encryption key to wrap a 32-byte fixture. Test the OAEP input limit for a 2048-bit key.
+
+Dùng cặp khóa mã hóa mới để bọc 32 byte mẫu. Kiểm tra giới hạn đầu vào của OAEP với khóa 2048 bit.
+
+<details>
+<summary>Solution · Xem lời giải</summary>
+
+With SHA-256 the limit is 190 bytes. The encrypted block occupies 256 bytes.
+
+Với SHA-256, đầu vào tối đa là 190 byte. Khối đã mã hóa dài 256 byte.
+
+```rust
+use geometal_tools::rsa_keypair::generate;
+
+fn main() -> geometal_tools::Result<()> {
+    let private = generate(2048)?;
+    let public = private.public();
+    let sample = [42_u8; 32];
+    let wrapped = public.encrypt(&sample)?;
+    assert_eq!(wrapped.len(), 256);
+    assert_eq!(private.decrypt(&wrapped)?, sample);
+    assert!(public.encrypt(&[0; 191]).is_err());
+    Ok(())
+}
+```
+
+</details>
+
 ## Reproduce
 
 ```sh
