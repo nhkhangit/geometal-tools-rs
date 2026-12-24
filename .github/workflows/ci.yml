@@ -1,0 +1,39 @@
+name: Rust
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - name: Check formatting and lints
+        run: |
+          cargo +stable fmt --all -- --check
+          cargo +stable clippy --locked --all-targets --all-features -- -D warnings
+      - name: Test the core and the full library, including README examples
+        run: |
+          cargo +stable test --locked --no-default-features
+          cargo +stable test --locked --all-features
+      - name: Build API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo +stable doc --locked --no-deps --all-features
+      - name: Exercise architecture scenarios
+        run: |
+          cargo +stable run --locked --example one_order
+          cargo +stable run --locked --example window_replay
+          cargo +stable run --locked --example capacity_plan
+          cargo +stable run --locked --example mcp_review
+          cargo +stable run --locked --example diagram -- webhook vi > diagram.svg

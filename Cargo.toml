@@ -1,0 +1,82 @@
+[package]
+name = "geometal-tools"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Rust library and executable architecture labs for data, APIs and cloud operations"
+repository = "https://github.com/nhkhangit/geometal-tools-rs"
+homepage = "https://tools.geometal.store"
+readme = "README.md"
+keywords = ["data", "architecture", "webhooks", "mermaid", "geometal"]
+categories = ["development-tools", "encoding"]
+
+[features]
+default = ["crypto", "diagrams", "labs"]
+crypto = ["dep:aes-gcm", "dep:pbkdf2", "dep:rsa", "dep:zeroize"]
+diagrams = ["dep:oxmaid", "dep:resvg"]
+labs = ["dep:shlex", "dep:http", "dep:url"]
+
+[dependencies]
+aes-gcm = { version = "0.11", features = ["zeroize"], optional = true }
+base64 = "0.23"
+croner = { version = "5.1", default-features = false, features = ["jiff"] }
+csv = "1"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hex = "0.4"
+hmac = "0.13"
+http = { version = "1", optional = true }
+jiff = { version = "1", default-features = false, features = ["std"] }
+md-5 = "0.11"
+oxmaid = { version = "0.7", default-features = false, optional = true }
+pbkdf2 = { version = "0.13", optional = true }
+regex = "1"
+resvg = { version = "0.51", default-features = false, features = ["text", "system-fonts"], optional = true }
+rsa = { version = "0.10", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value", "preserve_order", "arbitrary_precision"] }
+serde-saphyr = { version = "3", default-features = false, features = ["serialize", "deserialize"] }
+sha2 = "0.11"
+shlex = { version = "2", optional = true }
+similar = "3"
+thiserror = "2"
+url = { version = "2", optional = true }
+uuid = { version = "1", features = ["v4", "v5", "v6", "v7"] }
+zeroize = { version = "1", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[[example]]
+name = "one_order"
+required-features = ["labs"]
+
+[[example]]
+name = "capacity_plan"
+required-features = ["labs"]
+
+[[example]]
+name = "mcp_review"
+required-features = ["labs"]
+
+[[example]]
+name = "diagram"
+required-features = ["diagrams"]
+
+# Avoid slow bigint arithmetic during RSA key generation in tests and doctests.
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+
+[profile.dev.package.crypto-primes]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.pbkdf2]
+opt-level = 3
+
+[profile.dev.package.hmac]
+opt-level = 3
+
+[profile.dev.package.digest]
+opt-level = 3

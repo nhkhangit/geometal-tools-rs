@@ -1,0 +1,158 @@
+[
+  {
+    "slug": "url-shortener",
+    "english": {
+      "name": "URL shortener",
+      "task": "Add a branch for an expired link. What response should the browser receive?",
+      "source": "flowchart TD\n  A[\"Open short link\"] --> B{\"Cache hit?\"}\n  B -->|Yes| C[\"302 redirect\"]\n  B -->|No| D[\"Look up code in PostgreSQL\"]\n  D --> E{\"Found?\"}\n  E -->|Yes| F[\"Cache URL\"]\n  F --> C\n  E -->|No| G[\"Return 404\"]"
+    },
+    "vietnamese": {
+      "name": "Rút gọn URL",
+      "task": "Thêm một nhánh cho mã đã hết hạn. Trình duyệt nên nhận phản hồi nào?",
+      "source": "flowchart TD\n  A[\"Mở liên kết ngắn\"] --> B{\"Có trong cache?\"}\n  B -->|Có| C[\"Chuyển hướng 302\"]\n  B -->|Không| D[\"Tìm mã trong PostgreSQL\"]\n  D --> E{\"Tìm thấy?\"}\n  E -->|Có| F[\"Lưu URL vào cache\"]\n  F --> C\n  E -->|Không| G[\"Trả về 404\"]"
+    }
+  },
+  {
+    "slug": "news-feed",
+    "english": {
+      "name": "Social news feed",
+      "task": "Add a deduplication step for authors moving from small to large audiences.",
+      "source": "flowchart TD\n  A[\"Publish post\"] --> B{\"Large audience?\"}\n  B -->|Yes| C[\"Author feed\"]\n  B -->|No| D[\"Fan-out queue\"]\n  D --> E[\"Follower inbox\"]\n  C --> F[\"Merge on read\"]\n  E --> F\n  F --> G[\"Rank and return\"]"
+    },
+    "vietnamese": {
+      "name": "Bảng tin mạng xã hội",
+      "task": "Thử thêm bước loại bài trùng khi tác giả chuyển từ nhóm nhỏ sang nhóm lớn.",
+      "source": "flowchart TD\n  A[\"Đăng bài\"] --> B{\"Nhiều người theo dõi?\"}\n  B -->|Có| C[\"Danh sách theo tác giả\"]\n  B -->|Không| D[\"Hàng đợi phân phối\"]\n  D --> E[\"Hộp thư người theo dõi\"]\n  C --> F[\"Trộn khi đọc bảng tin\"]\n  E --> F\n  F --> G[\"Xếp hạng và trả kết quả\"]"
+    }
+  },
+  {
+    "slug": "flash-sale",
+    "english": {
+      "name": "Flash sale reservations",
+      "task": "Add reservation state and expiry. Keep the request ID separate from the product ID.",
+      "source": "erDiagram\n  PRODUCT ||--o{ HOLD : has\n  CUSTOMER ||--o{ HOLD : reserves\n  PRODUCT {\n    int product_id PK\n    int remaining\n  }\n  HOLD {\n    string request_id PK\n    int product_id FK\n    int customer_id FK\n    int quantity\n  }"
+    },
+    "vietnamese": {
+      "name": "Giữ hàng trong flash sale",
+      "task": "Bổ sung trạng thái và thời điểm hết hạn giữ hàng. Phân biệt mã yêu cầu với mã sản phẩm.",
+      "source": "erDiagram\n  SAN_PHAM ||--o{ GIU_HANG : co\n  KHACH_HANG ||--o{ GIU_HANG : dat\n  SAN_PHAM {\n    int ma_sp PK\n    int so_luong_con\n  }\n  GIU_HANG {\n    string ma_yeu_cau PK\n    int ma_sp FK\n    int ma_khach FK\n    int so_luong\n  }"
+    }
+  },
+  {
+    "slug": "webhook",
+    "english": {
+      "name": "Delivery webhook",
+      "task": "Handle a partner retrying an event after losing the first response.",
+      "source": "sequenceDiagram\n  participant P as Partner\n  participant A as API\n  participant D as Database\n  P->>A: Delivery event\n  A->>D: Insert by partner and event ID\n  alt First delivery\n    D-->>A: Persisted\n  else Already received\n    D-->>A: Existing record\n  end\n  A-->>P: HTTP 200"
+    },
+    "vietnamese": {
+      "name": "Webhook giao hàng",
+      "task": "Thêm trường hợp đối tác gửi lại sự kiện sau khi mất phản hồi lần đầu.",
+      "source": "sequenceDiagram\n  participant P as Đối tác\n  participant A as API\n  participant D as CSDL\n  P->>A: Báo đã giao\n  A->>D: Ghi inbox theo đối tác và mã sự kiện\n  alt Lần đầu\n    D-->>A: Đã lưu bền vững\n  else Đã nhận trước đó\n    D-->>A: Bản ghi đã tồn tại\n  end\n  A-->>P: HTTP 200"
+    }
+  },
+  {
+    "slug": "postgresql",
+    "english": {
+      "name": "PostgreSQL connection pools",
+      "task": "Add another API group during a deployment. Keep the total connection limit at 120.",
+      "source": "flowchart TD\n  A[\"App request\"] --> B[\"Load balancer\"]\n  B --> C[\"API group 1\"]\n  B --> D[\"API group 2\"]\n  B --> E[\"API group 3\"]\n  C -->|40| F[(\"PostgreSQL\")]\n  D -->|40| F\n  E -->|40| F"
+    },
+    "vietnamese": {
+      "name": "Chia kết nối PostgreSQL",
+      "task": "Thêm một nhóm API khi triển khai phiên bản mới. Chia lại hạn mức để tổng vẫn là 120.",
+      "source": "flowchart TD\n  A[\"Yêu cầu từ ứng dụng\"] --> B[\"Cân bằng tải\"]\n  B --> C[\"Nhóm API 1\"]\n  B --> D[\"Nhóm API 2\"]\n  B --> E[\"Nhóm API 3\"]\n  C -->|40| F[(\"PostgreSQL\")]\n  D -->|40| F\n  E -->|40| F"
+    }
+  },
+  {
+    "slug": "cache-stampede",
+    "english": {
+      "name": "Cache stampede",
+      "task": "Limit wait time when reloading a value takes too long.",
+      "source": "sequenceDiagram\n  participant A as Reader A\n  participant B as Reader B\n  participant S as Singleflight\n  participant D as Database\n  A->>S: Load key K\n  S->>D: Read once\n  B->>S: Same key K\n  D-->>S: Fresh data\n  S-->>A: Return result\n  S-->>B: Reuse result"
+    },
+    "vietnamese": {
+      "name": "Nhiều lượt đọc cùng trượt cache",
+      "task": "Thêm giới hạn thời gian chờ khi việc nạp lại dữ liệu quá chậm.",
+      "source": "sequenceDiagram\n  participant A as Lượt đọc A\n  participant B as Lượt đọc B\n  participant S as Singleflight\n  participant D as CSDL\n  A->>S: Nạp khóa K\n  S->>D: Đọc một lần\n  B->>S: Cùng khóa K\n  D-->>S: Dữ liệu mới\n  S-->>A: Trả kết quả\n  S-->>B: Dùng chung kết quả"
+    }
+  },
+  {
+    "slug": "notifications",
+    "english": {
+      "name": "Notification queue",
+      "task": "Separate transient errors from invalid addresses. Retry only recoverable failures.",
+      "source": "flowchart TD\n  A[\"Transaction\"] --> B[\"Priority queue\"]\n  C[\"Campaign\"] --> D[\"Standard queue\"]\n  B --> E[\"Allocate sending quota\"]\n  D --> E\n  E --> F{\"Sent?\"}\n  F -->|Yes| G[\"Record outcome\"]\n  F -->|No| H[\"Handle error\"]"
+    },
+    "vietnamese": {
+      "name": "Hàng đợi thông báo",
+      "task": "Tách lỗi tạm thời khỏi địa chỉ không hợp lệ. Chỉ thử gửi lại nếu có thể khắc phục.",
+      "source": "flowchart TD\n  A[\"Tin giao dịch\"] --> B[\"Hàng đợi ưu tiên\"]\n  C[\"Tin chiến dịch\"] --> D[\"Hàng đợi thông thường\"]\n  B --> E[\"Chia hạn mức gửi\"]\n  D --> E\n  E --> F{\"Gửi thành công?\"}\n  F -->|Có| G[\"Ghi nhận kết quả\"]\n  F -->|Không| H[\"Xử lý lỗi\"]"
+    }
+  },
+  {
+    "slug": "rate-limiter",
+    "english": {
+      "name": "API rate limiter",
+      "task": "Return a wait time when a client runs out of tokens.",
+      "source": "flowchart TD\n  A[\"API call\"] --> B[\"Select bucket by store and API\"]\n  B --> C[\"Refill tokens by elapsed time\"]\n  C --> D{\"Enough tokens?\"}\n  D -->|Yes| E[\"Deduct token\"]\n  E --> F[\"Forward request\"]\n  D -->|No| G[\"Return HTTP 429\"]\n  subgraph atomic[\"Atomic operation\"]\n    C\n    D\n    E\n  end"
+    },
+    "vietnamese": {
+      "name": "Giới hạn lượt gọi API",
+      "task": "Vẽ thêm cách trả thời gian chờ cho khách hàng khi hết token.",
+      "source": "flowchart TD\n  A[\"Gọi API\"] --> B[\"Chọn bucket theo cửa hàng và API\"]\n  B --> C[\"Nạp token theo thời gian đã trôi\"]\n  C --> D{\"Đủ token?\"}\n  D -->|Có| E[\"Trừ token\"]\n  E --> F[\"Chuyển yêu cầu tới dịch vụ\"]\n  D -->|Không| G[\"Trả HTTP 429\"]\n  subgraph atomic[\"Thao tác nguyên tử\"]\n    C\n    D\n    E\n  end"
+    }
+  },
+  {
+    "slug": "geometal",
+    "english": {
+      "name": "Geometal architecture",
+      "task": "Add a cache between the API and PostgreSQL for public articles.",
+      "source": "flowchart LR\n  Client[Browser Client] --> Edge[Nginx TLS Edge]\n  Edge -->|/api/v2/*| Rust[Rust Axum Core]\n  Edge -->|/api/*| Py[Python FastAPI SSO & AI]\n  Rust --> PG[(PostgreSQL 15)]\n  Py --> PG"
+    },
+    "vietnamese": {
+      "name": "Kiến trúc Geometal",
+      "task": "Thử thêm cache giữa API và PostgreSQL cho các bài đọc công khai.",
+      "source": "flowchart LR\n  Client[Trình duyệt] --> Edge[Cổng TLS Nginx]\n  Edge -->|/api/v2/*| Rust[Dịch vụ Rust Axum]\n  Edge -->|/api/*| Py[Đăng nhập và AI bằng FastAPI]\n  Rust --> PG[(PostgreSQL)]\n  Py --> PG"
+    }
+  },
+  {
+    "slug": "streaming-ml",
+    "english": {
+      "name": "Kafka, Flink and ML scoring",
+      "task": "Add a freshness check before scoring. Handle PySpark data older than a day.",
+      "source": "flowchart LR\n    Kafka[\"Kafka Event Stream\"] --> Flink[\"Keyed Sliding Window<br/>(Apache Flink Pattern)\"]\n    Flink --> Rules[\"Stateful Rule Engine<br/>(Velocity · Fan-Out · Value)\"]\n    Flink --> Scorer[\"Online Tree Scorer<br/>(Low-Latency ML Serving)\"]\n    Kafka --> S3[\"Object Storage (S3)\"] --> PySpark[\"PySpark Batch Feature Store\"]\n    PySpark -. \"Offline Baselines\" .-> Scorer"
+    },
+    "vietnamese": {
+      "name": "Kafka, Flink và chấm điểm ML",
+      "task": "Nếu dữ liệu nền từ PySpark đã quá một ngày, bộ chấm điểm nên xử lý thế nào? Thêm nhánh kiểm tra thời điểm cập nhật trước khi tính điểm.",
+      "source": "flowchart LR\n    Kafka[\"Luồng sự kiện Kafka\"] --> Flink[\"Cửa sổ trượt theo khóa<br/>Apache Flink\"]\n    Flink --> Rules[\"Luật theo trạng thái<br/>Tần suất, số đối tác và giá trị\"]\n    Flink --> Scorer[\"Chấm điểm trực tuyến<br/>bằng mô hình cây\"]\n    Kafka --> S3[\"Kho đối tượng S3\"] --> PySpark[\"Tính đặc trưng theo lô với PySpark\"]\n    PySpark -. \"Dữ liệu nền\" .-> Scorer"
+    }
+  },
+  {
+    "slug": "eks-calico",
+    "english": {
+      "name": "AWS EKS and Calico",
+      "task": "Add a backup job with read access to PostgreSQL. Show the allowed connection and destination port.",
+      "source": "flowchart TB\n    EKS[\"AWS EKS (Private API Endpoint · OIDC IRSA)\"] --> Deny[\"Calico GlobalNetworkPolicy<br/>Default-Deny Ingress + Egress\"]\n    Deny -->|\"Port 53 UDP\"| DNS[\"kube-dns\"]\n    API[\"app-api (tier=api)<br/>Non-Root · ReadOnlyRootFS · Drop ALL\"] -->|\"Calico Allow: 5432, 9092\"| Data[\"app-data (tier=data)<br/>PostgreSQL & Kafka\"]\n    Prom[\"Prometheus Alerts + Grafana Golden Signals\"] -. \"Scrape Metrics\" .-> API"
+    },
+    "vietnamese": {
+      "name": "AWS EKS và Calico",
+      "task": "Vẽ thêm một tác vụ sao lưu. Tác vụ này chỉ cần đọc PostgreSQL. Đánh dấu rõ nơi cho phép kết nối và cổng đích.",
+      "source": "flowchart TB\n    EKS[\"AWS EKS<br/>API riêng và IRSA\"] --> Deny[\"Chính sách Calico<br/>Mặc định chặn hai chiều\"]\n    Deny -->|\"UDP 53\"| DNS[\"kube-dns\"]\n    API[\"app-api<br/>Chạy với quyền hạn chế\"] -->|\"Cho phép 5432, 9092\"| Data[\"app-data<br/>PostgreSQL và Kafka\"]\n    Prom[\"Prometheus và Grafana\"] -. \"Thu thập số liệu\" .-> API"
+    }
+  },
+  {
+    "slug": "agentmesh",
+    "english": {
+      "name": "AgentMesh Enterprise",
+      "task": "Add a manager decision for large refunds and show the rejection path.",
+      "source": "flowchart TB\n    Callers[\"Web Console · Voice Callers · External A2A Clients\"] --> Edge[\"HTTP / SSE / WebSocket Edge<br/>(Zero-Dep Stdlib or FastAPI ASGI)\"]\n    Edge --> Voice[\"Full-Duplex Voice Gateway<br/>(VAD · Barge-In · STT/TTS Ports)\"]\n    Voice --> A2A[\"A2A v1.0 Orchestrator<br/>(Supervisor + Care · Research · Sales)\"]\n    Edge --> A2A\n    A2A -->|\"MCP tools/call\"| MCP[\"MCP JSON-RPC 2.0 Server<br/>(tools/* · resources/* · prompts/*)\"]\n    MCP --> Gov[\"Inline Governance<br/>(RBAC · PII Masking · FinOps · Circuit Breaker · Audit)\"]\n    Gov --> Adapters[\"Pluggable EnterpriseAdapter SDK<br/>(CRM SQLite · ACL RAG · OpenAPI HTTP · ROI Ledger)\"]"
+    },
+    "vietnamese": {
+      "name": "AgentMesh Enterprise",
+      "task": "Một yêu cầu hoàn tiền vượt hạn mức tự động. Thêm bước quản lý duyệt trước khi gọi hệ thống bán hàng và vẽ cả nhánh từ chối.",
+      "source": "flowchart TB\n    Callers[\"Giao diện web, cuộc gọi và ứng dụng A2A\"] --> Edge[\"Cổng HTTP, SSE và WebSocket\"]\n    Edge --> Voice[\"Xử lý giọng nói hai chiều\"]\n    Voice --> A2A[\"Điều phối tác nhân hỗ trợ, nghiên cứu và bán hàng\"]\n    Edge --> A2A\n    A2A -->|\"MCP tools/call\"| MCP[\"Máy chủ MCP<br/>JSON-RPC 2.0\"]\n    MCP --> Gov[\"Phân quyền, ẩn dữ liệu cá nhân, giới hạn chi phí và ghi nhật ký\"]\n    Gov --> Adapters[\"Bộ kết nối CRM, kho tri thức và API doanh nghiệp\"]"
+    }
+  }
+]
